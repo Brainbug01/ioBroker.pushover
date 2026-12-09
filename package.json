@@ -1,7 +1,7 @@
 {
   "name": "iobroker.pushover",
   "description": "ioBroker Adapter to send Pushover notifications",
-  "version": "6.3.0",
+  "version": "6.3.1-bb.1",
   "author": "bluefox <dogafox@gmail.com>",
   "contributors": [
     {

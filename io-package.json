@@ -1,7 +1,7 @@
 {
   "common": {
     "name": "pushover",
-    "version": "6.3.0",
+    "version": "6.3.1-bb.1",
     "news": {
       "6.3.0": {
         "en": "Added the full-name standard command of the shared catalog `message.send` (`{text, recipient?, title?, file?, priority?}`, one picture as `{data, contentType}`, data URL, `iobfile://` or URL; answers `{ok, sent}` or `{error, reason}`); `send` keeps its answer\nThe message `send` also takes `text` and `recipient` (= `device`), the names of the shared catalog of message commands, and answers a double message with `{error, reason: \"DUPLICATE\"}`\nFixed: the message `send` with `user` and `token` answers the error in `error` like the other messages (`err` is kept)\nFixed: the message `send` answers the text of a network error instead of an empty `error` object",
