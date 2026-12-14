@@ -107,6 +107,26 @@ describe('credential storage', () => {
         assert.strictEqual(state.sent.length, 1);
     });
 
+    it('holds back a message which arrives before ready, instead of sending with the hidden fields', async () => {
+        const { adapter, state } = createAdapter(
+            { credentialIdUser: 'system.credentials.user', credentialIdApp: 'system.credentials.token' },
+            { 'system.credentials.user': { key: 'userC' }, 'system.credentials.token': { key: 'tokenC' } },
+        );
+        // js-controller subscribes the message box before it calls the ready handler
+        send(adapter, 1);
+        assert.deepStrictEqual(state.clients, []);
+        adapter.emit('ready');
+        await settle();
+        await settle();
+        assert.deepStrictEqual(state.clients, [{ user: 'userC', token: 'tokenC' }]);
+        assert.strictEqual(state.sent.length, 1);
+        assert.deepStrictEqual(Object.keys(state.handlers).sort(), [
+            'system.credentials.token',
+            'system.credentials.user',
+        ]);
+        assert.deepStrictEqual(state.errors, []);
+    });
+
     it('keeps the field of the instance for a value without credential', async () => {
         const { adapter, state } = createAdapter(
             { credentialIdApp: 'system.credentials.token' },
@@ -134,7 +154,10 @@ describe('credential storage', () => {
         await settle();
         send(adapter, 1);
         assert.deepStrictEqual(state.clients, []);
-        assert.match(state.errors[0], /^Cannot read the credential "system\.credentials\.gone" for the group or user key: Credentials "system\.credentials\.gone" not found\. Maybe they were deleted in the admin UI$/);
+        assert.match(
+            state.errors[0],
+            /^Cannot read the credential "system\.credentials\.gone" for the group or user key: Credentials "system\.credentials\.gone" not found\. Maybe they were deleted in the admin UI$/,
+        );
         assert.ok(state.errors.includes('Cannot send notification while not configured'));
     });
 
